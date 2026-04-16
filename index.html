@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>钢板弹簧叶片长度确定 — 演示工具</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+  :root {
+    --bg:        #0d1117;
+    --panel:     #161b22;
+    --border:    #30363d;
+    --accent:    #f0c040;
+    --accent2:   #4fc3f7;
+    --accent3:   #81c784;
+    --danger:    #ef5350;
+    --text:      #e6edf3;
+    --muted:     #8b949e;
+    --step-done: #1a2a1a;
+    --step-act:  #1a1a2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    font-size: 22px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    border-bottom: 3px solid var(--accent);
+    padding: 28px 40px 20px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: 0 0 30px rgba(240,192,64,.4);
+  }
+  header p {
+    font-size: 22px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── Layout ── */
+  .container {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    height: calc(100vh - 110px);
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--panel);
+    border-right: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 24px 20px;
+    gap: 14px;
+  }
+
+  .sidebar-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  /* ── Param inputs ── */
+  .param-group {
+    background: #0d1117;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .param-group label {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .param-group input, .param-group select {
+    width: 100%;
+    background: #1c2333;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 22px;
+    font-family: inherit;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .param-group input:focus, .param-group select:focus {
+    border-color: var(--accent2);
+  }
+  .param-group .hint {
+    font-size: 18px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* thickness list */
+  #thickness-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .th-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .th-row .lbl {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    width: 48px;
+    flex-shrink: 0;
+  }
+  .th-row input {
+    flex: 1;
+  }
+
+  /* ── Step buttons ── */
+  .steps-label {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+
+  .step-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #0d1117;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all .25s;
+    text-align: left;
+    width: 100%;
+  }
+  .step-btn:hover { border-color: var(--accent2); background: #1c2333; }
+  .step-btn.active { border-color: var(--accent); background: var(--step-act); }
+  .step-btn.done  { border-color: var(--accent3); background: var(--step-done); }
+
+  .step-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    width: 38px;
+    flex-shrink: 0;
+  }
+  .step-btn.done .step-num { color: var(--accent3); }
+
+  .step-text { font-size: 20px; line-height: 1.45; color: var(--text); }
+  .step-text strong { font-size: 22px; display: block; margin-bottom: 3px; }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 1px;
+  }
+  .btn-primary { background: var(--accent); color: #0d1117; }
+  .btn-primary:hover { background: #ffd54f; transform: translateY(-2px); }
+  .btn-secondary { background: #1c2333; color: var(--text); border: 2px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent2); }
+
+  /* ── Canvas area ── */
+  .canvas-area {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .canvas-header {
+    background: var(--panel);
+    border-bottom: 2px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .canvas-header h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .step-indicator {
+    font-size: 20px;
+    color: var(--muted);
+  }
+  .step-indicator span { color: var(--accent); font-weight: 700; }
+
+  .canvas-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0d1117;
+    padding: 20px 20px 10px;
+  }
+
+  canvas {
+    display: block;
+    border-radius: 8px;
+    box-shadow: 0 0 40px rgba(0,0,0,.6);
+    max-width: 100%;
+  }
+
+  /* ── Step description box ── */
+  .info-box {
+    background: var(--panel);
+    border-top: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    padding: 16px 28px;
+    font-size: 22px;
+  }
+  .info-box .info-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .info-box .info-content { color: var(--text); line-height: 1.7; white-space: pre-line; }
+
+  /* ── Persistent Result Table Section ── */
+  .result-section {
+    padding: 24px 28px 36px;
+    background: var(--bg);
+  }
+  .result-section-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    border-left: 6px solid var(--accent);
+    padding-left: 14px;
+  }
+
+  /* results table */
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 24px;
+  }
+  .result-table th {
+    background: #1c2333;
+    color: var(--accent2);
+    font-size: 22px;
+    border: 2px solid var(--border);
+    padding: 13px 18px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .result-table td {
+    border: 2px solid var(--border);
+    padding: 13px 18px;
+    text-align: center;
+    color: var(--text);
+    font-size: 24px;
+  }
+  .result-table tr:nth-child(even) td { background: #161b22; }
+  .result-table tr:hover td { background: #1c2333; transition: background .15s; }
+  .result-table td.rounded-val {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--accent3);
+  }
+  .result-table td.overlap-cell { color: #ce93d8; }
+  .result-table .col-header-rounded {
+    background: #192919;
+    color: var(--accent3);
+    font-size: 23px;
+  }
+  .result-table tfoot td {
+    background: #1c2333;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 22px;
+  }
+  .pending-row td { color: var(--muted); font-style: italic; }
+
+  /* ── Table horizontal scroll ── */
+  #result-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── Mobile / small screen responsive ── */
+  @media (max-width: 900px) {
+    body { font-size: 15px; }
+
+    header { padding: 12px 14px 10px; }
+    header h1 { font-size: 22px; letter-spacing: 0; }
+    header p  { font-size: 13px; margin-top: 4px; }
+
+    .container {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+
+    .sidebar {
+      border-right: none;
+      border-bottom: 2px solid var(--border);
+      max-height: none;
+      padding: 14px 12px;
+      gap: 10px;
+    }
+
+    .sidebar-title { font-size: 15px; }
+
+    .param-group { padding: 12px 14px; }
+    .param-group label { font-size: 14px; margin-bottom: 6px; }
+    .param-group input,
+    .param-group select { font-size: 15px; padding: 8px 10px; }
+    .param-group .hint { font-size: 12px; }
+
+    .th-row { gap: 6px; }
+    .th-row .lbl { font-size: 14px; width: 32px; }
+
+    .steps-label { font-size: 15px; }
+    .step-btn { padding: 10px 12px; gap: 10px; }
+    .step-num { font-size: 20px; width: 28px; }
+    .step-text { font-size: 14px; }
+    .step-text strong { font-size: 15px; }
+
+    .btn-row { margin-top: 6px; gap: 8px; }
+    .btn { font-size: 15px; padding: 12px 8px; }
+
+    .canvas-area { overflow: visible; }
+
+    .canvas-header {
+      padding: 10px 14px;
+      flex-wrap: wrap;
+      gap: 6px;
+      position: relative;
+    }
+    .canvas-header h2 { font-size: 16px; }
+    .step-indicator { font-size: 13px; }
+
+    .canvas-wrap { padding: 10px 8px 6px; }
+
+    .info-box { padding: 12px 14px; font-size: 15px; }
+    .info-box .info-title { font-size: 14px; }
+
+    .result-section { padding: 14px 12px 24px; }
+    .result-section-title { font-size: 18px; padding-left: 10px; }
+
+    .result-table { font-size: 13px; min-width: 520px; }
+    .result-table th { font-size: 12px; padding: 8px 10px; }
+    .result-table td { font-size: 13px; padding: 8px 10px; }
+    .result-table td.rounded-val { font-size: 14px; }
+    .result-table tfoot td { font-size: 12px; }
+  }
+user-select: none
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📐 钢板弹簧叶片长度确定</h1>
+  <p>图解法演示工具 — 逐步展示</p>
+</header>
+
+<div class="container">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+    <div class="sidebar-title">⚙️ 参数设置</div>
+
+    <div class="param-group">
+      <label>主片半长 L/2 (mm)</label>
+      <input type="number" id="inp-L2" value="600" min="100" max="2000" step="10">
+    </div>
+
+    <div class="param-group">
+      <label>U形螺栓半距 s/2 (mm)</label>
+      <input type="number" id="inp-s2" value="60" min="10" max="300" step="5">
+    </div>
+
+    <div class="param-group">
+      <label>叶片数量 n</label>
+      <input type="number" id="inp-n" value="8" min="2" max="16" step="1">
+      <div class="hint">修改后点击"重置"更新厚度列表</div>
+    </div>
+
+    <div class="param-group">
+      <label>各片厚度 hᵢ (mm)</label>
+      <div id="thickness-list"></div>
+      <div class="hint">第1片为主片</div>
+    </div>
+
+    <div class="param-group">
+      <label>重叠片数量（与主片等长）</label>
+      <input type="number" id="inp-overlap" value="0" min="0" max="6" step="1">
+      <div class="hint">0表示无重叠片</div>
+    </div>
+
+    <hr style="border-color:var(--border);margin:4px 0">
+
+    <div class="steps-label">🔢 步骤演示</div>
+
+    <button class="step-btn" id="sb-0" onclick="gotoStep(0)">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>建立坐标轴</strong>绘制纵坐标（厚度³）和横坐标（长度）</div>
+    </button>
+    <button class="step-btn" id="sb-1" onclick="gotoStep(1)">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>绘制 hᵢ³ 纵坐标</strong>将各片厚度的立方值按比例标出</div>
+    </button>
+    <button class="step-btn" id="sb-2" onclick="gotoStep(2)">
+      <div class="step-text"><strong>标出 A、B 两点</strong>
+      <div class="step-num" style="display:inline;font-size:22px">3</div>
+      A = (L/2, Σhᵢ³)，B = (s/2, 0)</div>
+    </button>
+    <button class="step-btn" id="sb-3" onclick="gotoStep(3)">
+      <div class="step-num">4</div>
+      <div class="step-text"><strong>画各叶片上侧边</strong>按累积厚度³绘制各片水平线</div>
+    </button>
+    <button class="step-btn" id="sb-4" onclick="gotoStep(4)">
+      <div class="step-num">5</div>
+      <div class="step-text"><strong>连接 A-B 直线</strong>与各叶片上侧边的交点即为各片端点</div>
+    </button>
+    <button class="step-btn" id="sb-5" onclick="gotoStep(5)">
+      <div class="step-num">6</div>
+      <div class="step-text"><strong>读出各片长度</strong>显示计算结果与圆整值</div>
+    </button>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="nextStep()">▶ 下一步</button>
+      <button class="btn btn-secondary" onclick="resetAll()">↺ 重置</button>
+    </div>
+  </div>
+
+  <!-- ── CANVAS ── -->
+  <div class="canvas-area">
+    <div class="canvas-header">
+      <h2 id="step-title">叶片长度图解法</h2>
+      <div class="step-indicator">当前步骤：<span id="step-num-disp">0</span> / 6</div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="900" height="660"></canvas>
+    </div>
+    <div class="info-box">
+      <div class="info-title" id="info-title">说明</div>
+      <div class="info-content" id="info-content">请设置参数，然后点击"下一步"或左侧步骤按钮开始演示。</div>
+    </div>
+
+    <!-- ── Persistent result table ── -->
+    <div class="result-section">
+      <div class="result-section-title">📊 各叶片长度计算结果</div>
+      <div id="result-table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>片序</th>
+              <th>厚度 hᵢ<br>(mm)</th>
+              <th>hᵢ³<br>(mm³)</th>
+              <th>累积 Σhᵢ³<br>(mm³)</th>
+              <th>半长 lᵢ/2<br>(mm)</th>
+              <th>计算全长 lᵢ<br>(mm)</th>
+              <th class="col-header-rounded">圆整全长 lᵢ<br>(mm) ✔</th>
+            </tr>
+          </thead>
+          <tbody id="result-tbody">
+            <tr><td colspan="7" style="color:var(--muted);font-style:italic;font-size:22px;padding:20px">
+              尚未开始演示，请点击"下一步"或步骤按钮
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let currentStep = -1;
+const TOTAL_STEPS = 6;
+
+// Canvas & drawing constants
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+// Colors
+const C = {
+  bg:       '#0d1117',
+  grid:     '#1c2333',
+  axis:     '#8b949e',
+  axisL:    '#c9d1d9',
+  bar:      '#4fc3f7',
+  barFill:  'rgba(79,195,247,.18)',
+  hLine:    'rgba(240,192,64,.55)',
+  hLineHi:  '#f0c040',
+  abLine:   '#ef5350',
+  abPt:     '#ef5350',
+  crossPt:  '#81c784',
+  textBig:  '#e6edf3',
+  accent:   '#f0c040',
+  accent2:  '#4fc3f7',
+  accent3:  '#81c784',
+  overlap:  '#ce93d8',
+};
+
+// Layout margins (px) — dynamically updated on resize
+let M = { top: 50, right: 60, bottom: 70, left: 90 };
+let CW = canvas.width, CH = canvas.height;
+let plotW = CW - M.left - M.right;
+let plotH = CH - M.top  - M.bottom;
+
+function updateCanvasLayout() {
+  const wrap = document.querySelector('.canvas-wrap');
+  const availW = wrap.clientWidth - 20;
+  const targetW = Math.min(900, Math.max(280, availW));
+  const targetH = Math.round(targetW * 660 / 900);
+  canvas.width  = targetW;
+  canvas.height = targetH;
+
+  const s = targetW / 900;
+  M = {
+    top:    Math.max(30, Math.round(50 * s)),
+    right:  Math.max(30, Math.round(60 * s)),
+    bottom: Math.max(40, Math.round(70 * s)),
+    left:   Math.max(55, Math.round(90 * s)),
+  };
+  CW = canvas.width;
+  CH = canvas.height;
+  plotW = CW - M.left - M.right;
+  plotH = CH - M.top  - M.bottom;
+}
+
+// Debounced resize handler
+let _resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    updateCanvasLayout();
+    if (currentStep >= 0) renderStep(currentStep);
+    else resetAll();
+  }, 150);
+});
+
+// Font size helper — scales with canvas width
+function fs(px) { return Math.max(9, Math.round(px * CW / 900)); }
+
+// ─── Parameter helpers ────────────────────────────────────────────────────────
+function getParams() {
+  const L2 = +document.getElementById('inp-L2').value || 600;
+  const s2 = +document.getElementById('inp-s2').value || 60;
+  const n  = +document.getElementById('inp-n').value  || 8;
+  const overlap = +document.getElementById('inp-overlap').value || 0;
+  const hInputs = document.querySelectorAll('#thickness-list input');
+  const h = Array.from(hInputs).map(el => +el.value || 8);
+  return { L2, s2, n, overlap, h };
+}
+
+function buildThicknessList() {
+  const n = +document.getElementById('inp-n').value || 8;
+  const list = document.getElementById('thickness-list');
+  // preserve existing values
+  const existing = Array.from(list.querySelectorAll('input')).map(e => +e.value);
+  list.innerHTML = '';
+  // Default thicknesses (vary a bit for interest)
+  const defaults = [12,12,10,10,9,8,8,7,7,6,6,6,5,5,5,5];
+  for (let i = 0; i < n; i++) {
+    const row = document.createElement('div');
+    row.className = 'th-row';
+    const lbl = document.createElement('div');
+    lbl.className = 'lbl';
+    lbl.textContent = `h${i+1}`;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '2'; inp.max = '40'; inp.step = '0.5';
+    inp.value = existing[i] || defaults[i] || 8;
+    row.appendChild(lbl);
+    row.appendChild(inp);
+    list.appendChild(row);
+  }
+}
+
+// ─── Coordinate transforms ────────────────────────────────────────────────────
+// xData in [0..L2], yData in [0..sumH3]
+let xScale, yScale, sumH3arr;
+
+function setupScales(p) {
+  const h3 = p.h.map(v => v**3);
+  // cumulative from bottom (h1 on top → h_n near x-axis)
+  // We'll stack from bottom: h_n at bottom, h1 at top
+  // y=0 is x-axis, y=Σhi³ is top of h1
+  const total = h3.reduce((a, b) => a + b, 0);
+  xScale = plotW / p.L2;
+  yScale = plotH / total;
+  // cumulative sums: cumH3[i] = sum of h1..hi
+  let cum = 0;
+  sumH3arr = h3.map(v => { cum += v; return cum; });
+  return { h3, total };
+}
+
+function toCanvasX(xData) { return M.left + xData * xScale; }
+function toCanvasY(yData, total) { return M.top + plotH - yData * yScale; }
+
+// ─── Drawing primitives ────────────────────────────────────────────────────────
+function clearCanvas() {
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, CW, CH);
+}
+
+function drawGrid(total) {
+  ctx.strokeStyle = C.grid;
+  ctx.lineWidth = 1;
+  // vertical grid
+  const xSteps = 10;
+  for (let i = 1; i <= xSteps; i++) {
+    const x = M.left + i * plotW / xSteps;
+    ctx.beginPath(); ctx.moveTo(x, M.top); ctx.lineTo(x, M.top + plotH); ctx.stroke();
+  }
+  // horizontal grid
+  const ySteps = 10;
+  for (let j = 0; j <= ySteps; j++) {
+    const y = M.top + j * plotH / ySteps;
+    ctx.beginPath(); ctx.moveTo(M.left, y); ctx.lineTo(M.left + plotW, y); ctx.stroke();
+  }
+}
+
+function drawAxes(p, total) {
+  ctx.strokeStyle = C.axisL;
+  ctx.lineWidth = 3;
+  // X axis
+  ctx.beginPath();
+  ctx.moveTo(M.left, M.top + plotH);
+  ctx.lineTo(M.left + plotW + 20, M.top + plotH);
+  ctx.stroke();
+  // Y axis
+  ctx.beginPath();
+  ctx.moveTo(M.left, M.top + plotH);
+  ctx.lineTo(M.left, M.top - 10);
+  ctx.stroke();
+
+  // Arrows
+  ctx.fillStyle = C.axisL;
+  // X arrow
+  arrow(M.left + plotW + 20, M.top + plotH, 'right');
+  // Y arrow
+  arrow(M.left, M.top - 10, 'up');
+
+  // Axis labels
+  ctx.font = `bold ${fs(22)}px "Noto Sans SC", sans-serif`;
+  ctx.fillStyle = C.accent2;
+  ctx.textAlign = 'center';
+  ctx.fillText('长度 (mm)', M.left + plotW / 2, M.top + plotH + 50);
+  ctx.save();
+  ctx.translate(26, M.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Σhᵢ³', 0, 0);
+  ctx.restore();
+
+  // X tick marks & labels
+  ctx.strokeStyle = C.axis;
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = C.axisL;
+  ctx.font = `${fs(18)}px "Noto Sans SC", sans-serif`;
+  ctx.textAlign = 'center';
+  const xTicks = 5;
+  for (let i = 0; i <= xTicks; i++) {
+    const val = (p.L2 * i) / xTicks;
+    const cx = toCanvasX(val);
+    ctx.beginPath(); ctx.moveTo(cx, M.top + plotH); ctx.lineTo(cx, M.top + plotH + 8); ctx.stroke();
+    ctx.font = `${fs(15)}px "Noto Sans SC", sans-serif`;
+    ctx.fillText(Math.round(val), cx, M.top + plotH + 28);
+  }
+
+  // Y tick labels (h³ values)
+  ctx.textAlign = 'right';
+  const yTicks = 5;
+  for (let j = 0; j <= yTicks; j++) {
+    const val = (total * j) / yTicks;
+    const cy = toCanvasY(val, total);
+    ctx.beginPath(); ctx.moveTo(M.left, cy); ctx.lineTo(M.left - 8, cy); ctx.stroke();
+    ctx.font = `${fs(15)}px "Noto Sans SC", sans-serif`;
+    ctx.fillText(Math.round(val), M.left - 12, cy + 6);
+  }
+}
+
+function arrow(x, y, dir) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (dir === 'right') ctx.rotate(0);
+  if (dir === 'up')    ctx.rotate(-Math.PI / 2);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-12, -6);
+  ctx.lineTo(-12, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawH3Bars(p, h3, total, highlight) {
+  // Draw stacked h³ bars on Y axis as colored segments
+  let cumY = 0;
+  for (let i = 0; i < p.n; i++) {
+    const yBot = toCanvasY(cumY, total);
+    const yTop = toCanvasY(cumY + h3[i], total);
+    const barH = yBot - yTop;
+    const isHL = (highlight === null || i <= highlight);
+
+    ctx.fillStyle = isHL ? C.barFill : 'rgba(79,195,247,.06)';
+    ctx.strokeStyle = isHL ? C.bar : 'rgba(79,195,247,.25)';
+    ctx.lineWidth = isHL ? 2.5 : 1;
+    const bw = 28;
+    ctx.fillRect(M.left - bw - 2, yTop, bw, barH);
+    ctx.strokeRect(M.left - bw - 2, yTop, bw, barH);
+
+    if (isHL) {
+      ctx.fillStyle = C.accent2;
+      ctx.font = `bold ${fs(16)}px "Noto Sans SC", sans-serif`;
+      ctx.textAlign = 'center';
+      if (barH > 18) ctx.fillText(`h${i+1}³`, M.left - bw/2 - 2, yTop + barH/2 + 6);
+
+      // horizontal tick on y-axis
+      ctx.strokeStyle = C.bar;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(M.left, yTop);
+      ctx.lineTo(M.left - bw - 14, yTop);
+      ctx.stroke();
+
+      // value label
+      ctx.fillStyle = C.accent2;
+      ctx.font = `${fs(17)}px monospace`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Math.round(cumY + h3[i])}`, M.left - bw - 16, yTop + 6);
+    }
+    cumY += h3[i];
+  }
+}
+
+function drawHorizontalLines(p, total, upTo) {
+  // Each hi has a "top edge" at cumulative h³ value
+  // We draw horizontal lines from y-axis to extend into chart
+  let cumY = 0;
+  const { h3 } = setupScales(p);
+  for (let i = 0; i < p.n; i++) {
+    cumY += h3[i];
+    if (i > upTo) break;
+    const cy = toCanvasY(cumY, total);
+
+    const isOverlap = (i < p.overlap);
+    ctx.strokeStyle = isOverlap ? C.overlap : C.hLine;
+    ctx.lineWidth = isOverlap ? 2.5 : 2;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    ctx.moveTo(M.left, cy);
+    ctx.lineTo(M.left + plotW, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Label
+    ctx.fillStyle = isOverlap ? C.overlap : C.accent;
+    ctx.font = `bold ${fs(19)}px "Noto Sans SC", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`片${i+1}上侧边`, M.left + plotW + 6, cy + 6);
+  }
+}
+
+function drawABLine(p, total, showA, showB, showLine) {
+  const xA = toCanvasX(p.L2);
+  const yA = toCanvasY(total, total); // top (sumH3)
+  const xB = toCanvasX(p.s2);
+  const yB = toCanvasY(0, total);
+
+  if (showLine) {
+    ctx.strokeStyle = C.abLine;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(xA, yA);
+    ctx.lineTo(xB, yB);
+    ctx.stroke();
+  }
+
+  if (showA) {
+    dot(xA, yA, 10, C.abPt);
+    ctx.fillStyle = C.abPt;
+    ctx.font = `bold ${fs(26)}px "Noto Sans SC", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText('A', xA + 10, yA - 8);
+    ctx.font = `${fs(19)}px "Noto Sans SC", sans-serif`;
+    ctx.fillStyle = C.textBig;
+    ctx.fillText(`(L/2=${p.L2}, Σh³=${Math.round(total)})`, xA + 10, yA + 18);
+  }
+
+  if (showB) {
+    dot(xB, yB, 10, C.abPt);
+    ctx.fillStyle = C.abPt;
+    ctx.font = `bold ${fs(26)}px "Noto Sans SC", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText('B', xB + 10, yB - 12);
+    ctx.font = `${fs(19)}px "Noto Sans SC", sans-serif`;
+    ctx.fillStyle = C.textBig;
+    ctx.fillText(`(s/2=${p.s2}, 0)`, xB + 10, yB + 8);
+  }
+}
+
+function dot(x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function computeIntersections(p, total) {
+  // A=(L2, total), B=(s2, 0)
+  // Line AB parametric: x = s2 + t*(L2-s2), y = 0 + t*total
+  // For each leaf i, y_i = cumH3[i], find x
+  // t = y_i / total; x = s2 + t*(L2-s2)
+  const results = [];
+  let cum = 0;
+  const { h3 } = setupScales(p);
+
+  for (let i = 0; i < p.n; i++) {
+    cum += h3[i];
+    const t = cum / total;
+    const x_int = p.s2 + t * (p.L2 - p.s2);
+    // Half length of leaf i+1 is x_int
+    // But overlap leaves have length = L2
+    const isOverlap = (i < p.overlap);
+    const halfLen = isOverlap ? p.L2 : x_int;
+    const fullLen = halfLen * 2;
+    const rounded = Math.round(fullLen / 10) * 10;
+    results.push({ leaf: i + 1, halfLen, fullLen, rounded, isOverlap, cumH3: cum });
+  }
+  return results;
+}
+
+function drawIntersections(p, total) {
+  const results = computeIntersections(p, total);
+  let cum = 0;
+  const { h3 } = setupScales(p);
+
+  for (let i = 0; i < p.n; i++) {
+    cum += h3[i];
+    const res = results[i];
+    const cx = toCanvasX(res.halfLen);
+    const cy = toCanvasY(cum, total);
+
+    // vertical drop line
+    ctx.strokeStyle = C.crossPt;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx, toCanvasY(0, total));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    dot(cx, cy, 7, res.isOverlap ? C.overlap : C.crossPt);
+
+    // length label above x-axis
+    ctx.fillStyle = res.isOverlap ? C.overlap : C.crossPt;
+    ctx.font = `bold ${fs(17)}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.round(res.halfLen)}`, cx, toCanvasY(0, total) + 24);
+  }
+}
+
+// ─── Step renderers ────────────────────────────────────────────────────────────
+const stepMeta = [
+  { title: '步骤 1 — 建立坐标轴' },
+  { title: '步骤 2 — 绘制 hᵢ³ 纵坐标' },
+  { title: '步骤 3 — 标出 A、B 两点' },
+  { title: '步骤 4 — 画各叶片上侧边' },
+  { title: '步骤 5 — 连接 A-B 直线并求交点' },
+  { title: '步骤 6 — 读出各片半长与全长' },
+];
+
+const stepInfo = [
+  {
+    title: '建立坐标轴',
+    content: '纵坐标（Y轴）表示叶片厚度的立方值 hᵢ³ 的累积值 Σhᵢ³，横坐标（X轴）表示叶片从中心起的半长（mm）。图的原点对应弹簧中心底部。'
+  },
+  {
+    title: '在纵坐标上标出各片厚度的立方值',
+    content: '将各片厚度 hᵢ 的立方值 hᵢ³ 按同一比例沿纵坐标叠加绘制，从下到上依次为第1片（主片）至第n片。每段高度 = hᵢ³。'
+  },
+  {
+    title: '确定 A、B 两点',
+    content: 'A点：横坐标为主片半长 L/2，纵坐标为所有叶片厚度立方和 Σhᵢ³（图的右上角）。\nB点：横坐标为U形螺栓中心距的一半 s/2，纵坐标为 0（图的左下方）。'
+  },
+  {
+    title: '绘制各叶片的上侧边水平线',
+    content: '以每片叶片的累积 hᵢ³ 值为高度，画水平线贯穿整个图面。这些水平线代表各片的"上侧边"位置。紫色线表示与主片等长的重叠片。'
+  },
+  {
+    title: '连接 A-B 直线，找出交点',
+    content: '连接A、B两点的直线（红色）与各片上侧边水平线的交点，即为各叶片端点位置。交点的横坐标就是该叶片的半长。绿色点为各交点。'
+  },
+  {
+    title: '读出各片长度并进行圆整',
+    content: '从各交点向X轴引垂线，读出各片半长，乘以2得全长。实际设计时需将尺寸圆整（通常取整为5mm或10mm的整倍数）。'
+  },
+];
+
+function renderStep(step) {
+  updateCanvasLayout();
+  const p = getParams();
+  const { h3, total } = setupScales(p);
+
+  clearCanvas();
+  drawGrid(total);
+  drawAxes(p, total);
+
+  if (step >= 1) drawH3Bars(p, h3, total, p.n - 1);
+  if (step >= 2) drawABLine(p, total, true, true, false);
+  if (step >= 3) drawHorizontalLines(p, total, p.n - 1);
+  if (step >= 4) drawABLine(p, total, true, true, true);
+  if (step >= 4) drawIntersections(p, total);
+  if (step === 2) drawABLine(p, total, true, true, false);
+
+  // update UI text
+  document.getElementById('step-title').textContent = stepMeta[step].title;
+  document.getElementById('step-num-disp').textContent = step + 1;
+  document.getElementById('info-title').textContent = stepInfo[step].title;
+  document.getElementById('info-content').textContent = stepInfo[step].content;
+
+  // Always update the persistent result table
+  updateResultTable(p, total, step);
+
+  // highlight sidebar buttons
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const btn = document.getElementById(`sb-${i}`);
+    btn.classList.remove('active', 'done');
+    if (i < step) btn.classList.add('done');
+    if (i === step) btn.classList.add('active');
+  }
+}
+
+// Always-visible result table — columns appear progressively as steps advance
+function updateResultTable(p, total, step) {
+  const results = computeIntersections(p, total);
+  const { h3 } = setupScales(p);
+  const tbody = document.getElementById('result-tbody');
+
+  // Determine which columns are "revealed" based on current step
+  // step 0: only leaf# + thickness
+  // step 1: + hi³ + cumulative
+  // step 2: still same
+  // step 3: same
+  // step 4: + half-length
+  // step 5: + full-length + rounded
+
+  const showH3    = step >= 1;
+  const showHalfL = step >= 4;
+  const showFullL = step >= 5;
+  const showRound = step >= 5;
+
+  let cum = 0;
+  let rows = '';
+  results.forEach((r, i) => {
+    const h  = p.h[i];
+    const h3v = Math.round(h ** 3);
+    cum += h3v;
+    const olClass = r.isOverlap ? ' class="overlap-cell"' : '';
+
+    const tdLeaf  = `<td${olClass}>${r.leaf}${r.isOverlap ? ' ★' : ''}</td>`;
+    const tdH     = `<td${olClass}>${h}</td>`;
+    const tdH3    = showH3    ? `<td${olClass}>${h3v}</td>`                         : `<td style="color:var(--muted)">—</td>`;
+    const tdCum   = showH3    ? `<td${olClass}>${cum}</td>`                          : `<td style="color:var(--muted)">—</td>`;
+    const tdHalf  = showHalfL ? `<td${olClass}>${r.halfLen.toFixed(1)}</td>`         : `<td style="color:var(--muted)">—</td>`;
+    const tdFull  = showFullL ? `<td${olClass}>${r.fullLen.toFixed(1)}</td>`         : `<td style="color:var(--muted)">—</td>`;
+    const tdRound = showRound
+      ? `<td class="rounded-val${r.isOverlap ? ' overlap-cell' : ''}">${r.rounded}</td>`
+      : `<td style="color:var(--muted)">—</td>`;
+
+    rows += `<tr>${tdLeaf}${tdH}${tdH3}${tdCum}${tdHalf}${tdFull}${tdRound}</tr>`;
+  });
+
+  // Summary footer row (only when full data available)
+  let foot = '';
+  if (showRound) {
+    foot = `<tfoot><tr>
+      <td colspan="6" style="text-align:right;font-size:22px;color:var(--accent)">★ 重叠片（与主片等长） &nbsp;|&nbsp; 圆整基准：±5 mm 取整到 10 mm</td>
+      <td style="color:var(--accent3);font-weight:900;font-size:24px">✔ 最终值</td>
+    </tr></tfoot>`;
+  }
+
+  tbody.innerHTML = rows || `<tr><td colspan="7" style="color:var(--muted);font-style:italic">—</td></tr>`;
+
+  // Insert/update tfoot
+  const table = tbody.closest('table');
+  const existFoot = table.querySelector('tfoot');
+  if (existFoot) existFoot.remove();
+  if (foot) table.insertAdjacentHTML('beforeend', foot);
+}
+
+// ─── Controls ────────────────────────────────────────────────────────────────
+function gotoStep(s) {
+  currentStep = s;
+  renderStep(s);
+}
+
+function nextStep() {
+  if (currentStep < TOTAL_STEPS - 1) {
+    currentStep++;
+    renderStep(currentStep);
+  }
+}
+
+function resetAll() {
+  updateCanvasLayout();
+  buildThicknessList();
+  currentStep = -1;
+  clearCanvas();
+  const p = getParams();
+  const { total } = setupScales(p);
+  drawGrid(total);
+  drawAxes(p, total);
+  document.getElementById('step-title').textContent = '叶片长度图解法';
+  document.getElementById('step-num-disp').textContent = '0';
+  document.getElementById('info-title').textContent = '说明';
+  document.getElementById('info-content').textContent = '请设置参数，然后点击"下一步"或左侧步骤按钮开始演示。';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    document.getElementById(`sb-${i}`).classList.remove('active', 'done');
+  }
+  // reset table
+  document.getElementById('result-tbody').innerHTML =
+    `<tr><td colspan="7" style="color:var(--muted);font-style:italic;font-size:22px;padding:20px">
+      尚未开始演示，请点击"下一步"或步骤按钮
+    </td></tr>`;
+  const tfoot = document.querySelector('.result-table tfoot');
+  if (tfoot) tfoot.remove();
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+updateCanvasLayout();
+buildThicknessList();
+resetAll();
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+if (e.key === 'F12' || 
+(e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+(e.ctrlKey && e.key === 'U') ||
+(e.ctrlKey && e.key === 'S')) {
+e.preventDefault();
+return false;
+}
+});
+
+</script>
+<script>
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+        (e.ctrlKey && e.key === 'U') ||
+        (e.ctrlKey && e.key === 'S')) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
+
+</body>
+</html>
